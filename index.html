@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Modern Web Terminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6e45e2;
+            --secondary: #88d3ce;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f1f1f1;
+            --terminal-bg: #0f0f23;
+            --terminal-text: #e0e0e0;
+            --terminal-green: #00ff9d;
+            --button-bg: rgba(255, 255, 255, 0.1);
+            --button-hover: rgba(255, 255, 255, 0.2);
+        }
+        
+        body {
+            font-family: 'Fira Code', monospace;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+        }
+        
+        h1, h2 {
+            color: var(--secondary);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .app-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #terminal {
+            background: var(--terminal-bg);
+            color: var(--terminal-green);
+            padding: 0;
+            border-radius: 8px;
+            height: calc(100vh - 250px);
+            min-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+            flex-grow: 1;
+        }
+        
+        .terminal-header {
+            background: linear-gradient(to right, #2b2b2b, #1e1e1e);
+            padding: 8px 15px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .terminal-buttons {
+            display: flex;
+            gap: 8px;
+            margin-right: 15px;
+        }
+        
+        .terminal-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .terminal-button.close { background: #ff5f56; }
+        .terminal-button.minimize { background: #ffbd2e; }
+        .terminal-button.maximize { background: #27c93f; }
+        
+        .terminal-title {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .terminal-content {
+            padding: 15px;
+        }
+
+        /* ANSI color codes */
+        .color-30 { color: #000000; } /* Black */
+        .color-31 { color: #ff0000; } /* Red */
+        .color-32 { color: #00ff00; } /* Green */
+        .color-33 { color: #ffff00; } /* Yellow */
+        .color-34 { color: #0000ff; } /* Blue */
+        .color-35 { color: #ff00ff; } /* Magenta */
+        .color-36 { color: #00ffff; } /* Cyan */
+        .color-37 { color: #ffffff; } /* White */
+        .color-90 { color: #555555; } /* Bright Black */
+        .color-91 { color: #ff5555; } /* Bright Red */
+        .color-92 { color: #55ff55; } /* Bright Green */
+        .color-93 { color: #ffff55; } /* Bright Yellow */
+        .color-94 { color: #5555ff; } /* Bright Blue */
+        .color-95 { color: #ff55ff; } /* Bright Magenta */
+        .color-96 { color: #55ffff; } /* Bright Cyan */
+        .color-97 { color: #ffffff; } /* Bright White */
+        .color-0 { color: inherit; }  /* Reset */
+
+        #buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        #buttons button {
+            padding: 8px 16px;
+            font-family: 'Fira Code', monospace;
+            cursor: pointer;
+            background: var(--button-bg);
+            color: var(--light);
+            border: none;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        #buttons button:hover {
+            background: var(--button-hover);
+            transform: translateY(-1px);
+        }
+        
+        #config-panel {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .config-entry {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .config-input {
+            padding: 8px 12px;
+            font-family: 'Fira Code', monospace;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border-radius: 4px;
+            flex-grow: 1;
+        }
+        
+        button {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        button:hover {
+            background: #7d5ee6;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <h1>Modern Web Terminal</h1>
+        <div id="terminal">
+            <div class="terminal-header">
+                <div class="terminal-buttons">
+                    <div class="terminal-button close"></div>
+                    <div class="terminal-button minimize"></div>
+                    <div class="terminal-button maximize"></div>
+                </div>
+                <div class="terminal-title">~/terminal</div>
+            </div>
+            <div class="terminal-content"></div>
+        </div>
+        <div id="buttons"></div>
+        
+        <div id="config-panel">
+            <h2>Button Configuration</h2>
+            <div id="config-entries"></div>
+            <button onclick="addConfigEntry()">Add Button</button>
+            <button onclick="saveConfig()" style="margin-left: 10px;">Save Configuration</button>
+        </div>
+    </div>
+
+    <script>
+        const terminal = document.querySelector('.terminal-content');
+        const buttonsContainer = document.getElementById('buttons');
+        const configEntries = document.getElementById('config-entries');
+        let buttonConfig = {};
+
+        // Load config on startup
+        async function loadConfig() {
+            try {
+                const response = await fetch('/config');
+                const data = await response.json();
+                buttonConfig = data.commands || {};
+                renderButtons();
+                renderConfigEntries();
+            } catch (err) {
+                console.error('Failed to load config:', err);
+            }
+        }
+
+        // Render buttons from config
+        function renderButtons() {
+            buttonsContainer.innerHTML = '';
+            Object.entries(buttonConfig).forEach(([label, cmd]) => {
+                const btn = document.createElement('button');
+                btn.textContent = label;
+                btn.onclick = () => runCommand(cmd);
+                buttonsContainer.appendChild(btn);
+            });
+        }
+
+        // Render config entries
+        function renderConfigEntries() {
+            configEntries.innerHTML = '';
+            Object.entries(buttonConfig).forEach(([label, cmd], index) => {
+                addConfigEntry(label, cmd, index);
+            });
+        }
+
+        // Add new config entry
+        function addConfigEntry(label = '', cmd = '', index = Date.now()) {
+            const entry = document.createElement('div');
+            entry.className = 'config-entry';
+            entry.innerHTML = `
+                <input type="text" class="config-input" value="${label}" placeholder="Button Label" 
+                    onchange="updateConfig(${index}, 'label', this.value)">
+                <input type="text" class="config-input" value="${cmd}" placeholder="Command" 
+                    onchange="updateConfig(${index}, 'cmd', this.value)">
+                <button onclick="removeConfig(${index})">Remove</button>
+            `;
+            configEntries.appendChild(entry);
+        }
+
+        // Update config object
+        function updateConfig(index, field, value) {
+            const keys = Object.keys(buttonConfig);
+            if (field === 'label') {
+                const cmd = buttonConfig[keys[index]];
+                delete buttonConfig[keys[index]];
+                buttonConfig[value] = cmd;
+            } else {
+                const label = keys[index];
+                buttonConfig[label] = value;
+            }
+            renderButtons();
+        }
+
+        // Remove config entry
+        function removeConfig(index) {
+            const label = Object.keys(buttonConfig)[index];
+            delete buttonConfig[label];
+            renderConfigEntries();
+            renderButtons();
+        }
+
+        // Save config to server
+        async function saveConfig() {
+            try {
+                const response = await fetch('/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ commands: buttonConfig })
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        // Reload config from server to ensure sync
+                        await loadConfig();
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to save config:', err);
+            }
+        }
+
+        // Run command and display output
+        async function runCommand(command) {
+            terminal.innerHTML += `$ ${command}<br>`;
+
+            try {
+                const response = await fetch('/run', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ command })
+                });
+                const data = await response.json();
+                terminal.insertAdjacentHTML('beforeend', data.output + '<br>');
+                // Force reflow before scrolling
+                void terminal.offsetHeight;
+                // Scroll to bottom
+                window.requestAnimationFrame(() => {
+                    terminal.scrollTop = terminal.scrollHeight;
+                });
+            } catch (err) {
+                terminal.insertAdjacentHTML('beforeend', `Error: ${err.message}<br>`);
+                // Force reflow before scrolling
+                void terminal.offsetHeight;
+                // Scroll to bottom
+                window.requestAnimationFrame(() => {
+                    terminal.scrollTop = terminal.scrollHeight;
+                });
+            }
+        }
+
+        // Initial load
+        loadConfig();
+    </script>
+</body>
+</html>

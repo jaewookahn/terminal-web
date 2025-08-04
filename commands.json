@@ -1,0 +1,6 @@
+{
+  "commands": {
+    "ls -l": "ls /",
+    "ls -la": "ls -la /"
+  }
+}
